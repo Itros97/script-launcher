@@ -15,8 +15,8 @@ func TestTheCSVHasAHeaderSemicolonsAndDecimalCommas(t *testing.T) {
 	if err := WriteMeasurementsCSV(&output, measurements); err != nil {
 		t.Fatal(err)
 	}
-	want := "nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;avisos\n" +
-		"pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;lejos | inclinada\n"
+	want := "nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;prisma_mm3;avisos\n" +
+		"pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;49286,3231;lejos | inclinada\n"
 	if output.String() != want {
 		t.Errorf("got\n%s\nwant\n%s", output.String(), want)
 	}

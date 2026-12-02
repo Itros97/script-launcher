@@ -10,7 +10,7 @@ import (
 	"github.com/Itros97/script-launcher/internal/views/components"
 )
 
-// sizeColumnWidth is the width of each column of millimetres in the library.
+// sizeColumnWidth is the width of each column of sizes in the library.
 const sizeColumnWidth = 84
 
 // rowButtonsWidth is the room on the right of a row for its warning mark and buttons.
@@ -30,7 +30,7 @@ func (profile *Calibre3D) drawLibraryRows(context *ui.Context, page []domain.Mea
 	context.Box(ui.Layout{Width: ui.Grow(), Padding: ui.PadXY(8, 0), Gap: 8}, func() {
 		context.Box(ui.Layout{Width: ui.Fixed(context.Theme.CheckSize)}, nil)
 		context.Box(ui.Layout{Width: ui.Share(1)}, func() { context.Caption("Nombre") })
-		for _, title := range []string{"Largo", "Ancho", "Espesor", "Feret máx."} {
+		for _, title := range []string{"Largo", "Ancho", "Espesor", "Feret máx.", "Prisma cm³"} {
 			sizeCell(context, func() { context.Caption(title) })
 		}
 		context.Box(ui.Layout{Width: ui.Fixed(rowButtonsWidth)}, nil)
@@ -42,7 +42,7 @@ func (profile *Calibre3D) drawLibraryRows(context *ui.Context, page []domain.Mea
 	})
 }
 
-// drawLibraryRow is one measurement: its checkbox, name and date, sizes, and its own export and delete buttons.
+// drawLibraryRow is one measurement: its checkbox, name and date, sizes, prism volume, and its own export and delete buttons.
 func (profile *Calibre3D) drawLibraryRow(context *ui.Context, measurement domain.Measurement) {
 	lib := &profile.library
 	context.Push(measurement.Name)
@@ -60,7 +60,7 @@ func (profile *Calibre3D) drawLibraryRow(context *ui.Context, measurement domain
 			context.Text(measurement.Name, ui.TextStyle{Weight: draw2d.Medium})
 			context.Caption(components.FormatDate(measurement.Date))
 		})
-		for _, value := range []float64{measurement.Length, measurement.Width, measurement.Thickness, measurement.Feret} {
+		for _, value := range []float64{measurement.Length, measurement.Width, measurement.Thickness, measurement.Feret, measurement.Prism().VolumeCM3()} {
 			sizeCell(context, func() { context.Text(components.FormatMM(value), ui.TextStyle{}) })
 		}
 		profile.drawRowButtons(context, measurement)
@@ -100,7 +100,7 @@ func (profile *Calibre3D) drawPager(context *ui.Context, total int) {
 	})
 }
 
-// sizeCell is a cell of the millimetre columns, its content on the right.
+// sizeCell is a cell of the size columns, its content on the right.
 func sizeCell(context *ui.Context, content func()) {
 	context.Box(ui.Layout{Width: ui.Fixed(sizeColumnWidth), AlignX: ui.End}, content)
 }

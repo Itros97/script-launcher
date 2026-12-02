@@ -74,6 +74,26 @@ func TestMeasuringAPieceShowsItsSizesAndPictures(t *testing.T) {
 	}
 }
 
+func TestMeasuringAPieceShowsItsMinimumPrismAndSavesItsPhoto(t *testing.T) {
+	project := measuringProject(t)
+	app := openMeasuring(t, project)
+	click(t, app.window, "4. Medir")
+	app.window.Type("piedra")
+	app.window.PressKey(input.KeyEnter)
+	waitForText(t, app.window, "Medida lista: Medida «piedra»")
+	for _, text := range []string{"Prisma mínimo", "61,23 × 40,50 × 19,88 mm · 49,29 cm³"} {
+		if !slices.Contains(app.window.Texts(), text) {
+			t.Errorf("missing %q; window shows %q", text, app.window.Texts())
+		}
+	}
+	if !shows(app, "✓ Foto de la pieza en") {
+		t.Errorf("the photo step said nothing; window shows %q", app.window.Texts())
+	}
+	if _, err := os.Stat(domain.StepMeasure.ResultFile(project, "piedra", domain.PhotoSuffix)); err != nil {
+		t.Errorf("no photo: %v", err)
+	}
+}
+
 func TestAStepClosesTheLiveCameraFirst(t *testing.T) {
 	project := measuringProject(t)
 	app := openMeasuring(t, project)

@@ -1,6 +1,8 @@
 package profiles
 
 import (
+	"slices"
+
 	"github.com/akrck02/go-renderer/draw2d"
 	ui "github.com/akrck02/go-ui"
 
@@ -72,7 +74,7 @@ func (profile *Calibre3D) drawRunActivity(context *ui.Context) {
 	snapshot := profile.activity.run.Snapshot()
 	var pictures []string
 	if step := profile.activity.step; step != nil && snapshot.Status == services.Succeeded {
-		pictures = stepPictures(profile.project, *step)
+		pictures = slices.DeleteFunc(stepPictures(profile.project, *step), func(path string) bool { return !profile.images.Available(path) })
 	}
 	if len(pictures) == 0 {
 		components.OutputLines(context, "activity", snapshot.Lines, snapshot.Dropped)

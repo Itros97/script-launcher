@@ -47,6 +47,7 @@ type Calibre3D struct {
 	library       library          // the saved measurements, shown on the right instead of the activity
 	view          components.CameraView
 	images        components.ImageFiles
+	prism         components.PrismDrawing
 }
 
 // activity is the last thing launched from the profile, shown on the right: a run with its output

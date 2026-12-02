@@ -46,7 +46,7 @@ func fakeCalibreProject(t *testing.T) string {
 }
 
 func newCalibreService(t *testing.T) *CalibreService {
-	return NewCalibreService(newService(), NewPreviewService(t.TempDir(), func() {}))
+	return NewCalibreService(newService(), NewPreviewService(t.TempDir(), func() {}), t.TempDir())
 }
 
 // runStep runs a step to its end and returns how it ended.
@@ -75,6 +75,52 @@ func TestMeasuringLeavesAResultTheLauncherCanRead(t *testing.T) {
 	if _, _, err := service.Run(project, domain.StepMeasure, "pieza1"); !errors.Is(err, domain.ErrAliasTaken) {
 		t.Errorf("measuring the same name again: got %v, want ErrAliasTaken", err)
 	}
+}
+
+func TestMeasuringSavesThePhotoOfThePieceFromItsCapture(t *testing.T) {
+	project := fakeCalibreProject(t)
+	service := newCalibreService(t)
+	if snapshot := runStep(t, service, project, domain.StepMeasure, "piedra"); snapshot.Status != Succeeded {
+		t.Fatalf("measuring failed: %+v", snapshot.Lines)
+	}
+	photo, err := os.ReadFile(domain.StepMeasure.ResultFile(project, "piedra", domain.PhotoSuffix))
+	if err != nil || !strings.HasPrefix(string(photo), "\x89PNG") {
+		t.Fatalf("no photo: %v", err)
+	}
+}
+
+func TestACaptureWithoutColourLeavesNoPhotoButTheMeasurementSucceeds(t *testing.T) {
+	t.Setenv("FAKE_CALIBRE_NO_COLOR", "1")
+	project := fakeCalibreProject(t)
+	snapshot := runStep(t, newCalibreService(t), project, domain.StepMeasure, "piedra")
+	if snapshot.Status != Succeeded {
+		t.Fatalf("measuring failed: %+v", snapshot.Lines)
+	}
+	if !hasLine(snapshot, "Sin foto: la captura no tiene imagen en color.") {
+		t.Errorf("no notice; output %+v", snapshot.Lines)
+	}
+	if _, err := os.Stat(domain.StepMeasure.ResultFile(project, "piedra", domain.PhotoSuffix)); !os.IsNotExist(err) {
+		t.Errorf("a photo was saved: %v", err)
+	}
+}
+
+func TestAFailedMeasurementDoesNotLookForAPhoto(t *testing.T) {
+	t.Setenv("FAKE_CALIBRE_FAIL", "1")
+	project := fakeCalibreProject(t)
+	snapshot := runStep(t, newCalibreService(t), project, domain.StepMeasure, "piedra")
+	if snapshot.Status == Succeeded || hasLine(snapshot, "Sin foto: calibre3d no guardó la captura de esta medición.") {
+		t.Errorf("got %v, %+v", snapshot.Status, snapshot.Lines)
+	}
+}
+
+// hasLine tells whether a run printed this line.
+func hasLine(snapshot RunSnapshot, text string) bool {
+	for _, line := range snapshot.Lines {
+		if line.Text == text {
+			return true
+		}
+	}
+	return false
 }
 
 func TestThePlaneIsReadOnceSaved(t *testing.T) {
@@ -112,7 +158,7 @@ func TestAStepClosesTheLiveCameraFirst(t *testing.T) {
 	project := projectWithFakeCamera(t)
 	copyTree(t, filepath.Join("testdata", "fake_calibre3d"), project)
 	preview := NewPreviewService(t.TempDir(), func() {})
-	service := NewCalibreService(newService(), preview)
+	service := NewCalibreService(newService(), preview, t.TempDir())
 	if err := preview.Start(project); err != nil {
 		t.Fatal(err)
 	}

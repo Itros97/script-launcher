@@ -54,6 +54,16 @@ func threePieces(t *testing.T) string {
 	return project
 }
 
+func TestTheLibraryShowsTheVolumeOfEachPrism(t *testing.T) {
+	app := openLibrary(t, threePieces(t), "")
+	// base is 30 × 20 × 10 mm: 6 cm³; tapa-grande is 90 × 60 × 5 mm: 27 cm³
+	for _, text := range []string{"Prisma cm³", "6,00", "27,00"} {
+		if !slices.Contains(app.window.Texts(), text) {
+			t.Errorf("missing %q; window shows %q", text, app.window.Texts())
+		}
+	}
+}
+
 func TestAnEmptyLibrarySaysSo(t *testing.T) {
 	app := openLibrary(t, calibreProject(t), "")
 	if !shows(app, "Aún no hay mediciones en este proyecto.") || !shows(app, "0 de 0 mediciones") {

@@ -9,7 +9,13 @@ import (
 )
 
 // resultStripHeight is the room the result strip takes above the activity, gap included.
-const resultStripHeight = 92
+const resultStripHeight = 164
+
+// Size of the box drawn beside the minimum prism, in pixels.
+const (
+	prismDrawingWidth  = 120
+	prismDrawingHeight = 68
+)
 
 // measured is the last measurement read, and the step and name that find its pictures.
 type measured struct {
@@ -39,9 +45,21 @@ func (profile *Calibre3D) drawResultStrip(context *ui.Context) {
 				})
 			}
 		})
+		profile.drawPrism(context, measurement.Prism())
 		for _, warning := range measurement.Warnings {
 			context.Text("⚠ "+warning, ui.TextStyle{Size: theme.SmallTextSize, Color: theme.Warning})
 		}
+	})
+}
+
+// drawPrism shows the box that holds the piece: drawn in proportion, with its sides and volume.
+func (profile *Calibre3D) drawPrism(context *ui.Context, prism domain.Prism) {
+	context.Box(ui.Layout{Width: ui.Grow(), Gap: 12, AlignY: ui.Center}, func() {
+		profile.prism.Draw(context, prism, prismDrawingWidth, prismDrawingHeight)
+		context.Box(ui.Layout{Direction: ui.Vertical, Gap: 2}, func() {
+			context.Caption("Prisma mínimo")
+			context.Text(components.FormatPrism(prism), ui.TextStyle{Weight: draw2d.Medium})
+		})
 	})
 }
 
@@ -53,12 +71,18 @@ func (profile *Calibre3D) reservedHeight() float32 {
 	return resultStripHeight + 16*float32(len(profile.result.measurement.Warnings))
 }
 
-// stepPictures are the pictures a finished step left, to show under its output.
+// stepPictures are the pictures a finished step may leave, to show under its output: a measured
+// piece's photo first, when its capture had colour.
 func stepPictures(project string, step stepRun) []string {
 	switch step.step {
 	case domain.StepCenter, domain.StepPattern:
 		return []string{step.step.ResultFile(project, step.name, "_vista")}
-	case domain.StepMeasure, domain.StepDemo:
+	case domain.StepMeasure:
+		return []string{
+			step.step.ResultFile(project, step.name, domain.PhotoSuffix),
+			step.step.ResultFile(project, step.name, "_mapa"), step.step.ResultFile(project, step.name, "_vista"),
+		}
+	case domain.StepDemo:
 		return []string{step.step.ResultFile(project, step.name, "_mapa"), step.step.ResultFile(project, step.name, "_vista")}
 	default:
 		return nil

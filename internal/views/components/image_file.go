@@ -31,6 +31,9 @@ func (images *ImageFiles) Draw(context *ui.Context, path string, width, height f
 	return true
 }
 
+// Available tells whether the file at path is there and is a picture.
+func (images *ImageFiles) Available(path string) bool { return images.load(path) != nil }
+
 // load returns the decoded picture, reading the file again when it changed since the last time.
 func (images *ImageFiles) load(path string) *draw2d.Image {
 	info, err := os.Stat(path)

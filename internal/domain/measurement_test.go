@@ -81,3 +81,16 @@ func TestStepsFindTheirResultFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestAPieceKeepsItsPhotoBesideItsResultAndPictures(t *testing.T) {
+	files := PieceFiles("/p", "piedra")
+	if !slices.Contains(files, "/p/datos/resultados/piedra_foto.png") {
+		t.Errorf("no photo among %q", files)
+	}
+	if files[0] != "/p/datos/resultados/piedra.json" {
+		t.Errorf("the result file must come first: %q", files)
+	}
+	if got := CaptureFile("/p", "piedra"); got != "/p/datos/resultados/piedra_captura.npz" {
+		t.Errorf("capture: got %s", got)
+	}
+}
