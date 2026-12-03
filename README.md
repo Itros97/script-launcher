@@ -44,7 +44,7 @@ Treat it as a working draft, not as code I vouch for.
 ## 🚀 Quick start
 
 **Download** the latest version
-([v0.4.0](https://github.com/Itros97/script-launcher/releases/tag/v0.4.0)) from
+([v0.5.0](https://github.com/Itros97/script-launcher/releases/tag/v0.5.0)) from
 [Releases](https://github.com/Itros97/script-launcher/releases/latest): `ScriptLauncher-macOS.zip`
 (Apple silicon and Intel) or `script-launcher-linux-x86_64.tar.gz` (unpack it and run
 `bash install.sh`). Setting up a new computer for Calibre3D step by step, in Spanish:
@@ -87,9 +87,10 @@ python3, `.js` and `.ts` with node, and anything else with the executable bit, d
 | [Overview](docs/01-overview.md) | What the launcher does, and what it does not do yet. |
 | [Get started](docs/02-get-started.md) | Build it, add a script, run it, and where the list is kept. |
 | [Modules](docs/03-modules.md) | The layers, how they connect, and how to add a profile or a new kind of script. |
-| [Calibre3D](docs/04-calibre3d.md) | The Calibre3D profile: one click to prepare the calibre3d project's Python environment, named photos from its RealSense camera, and a library of measurements to filter, delete and export as CSV. |
+| [Calibre3D](docs/04-calibre3d.md) | The Calibre3D profile: one click to prepare the calibre3d project's Python environment, calibrating and measuring with the minimum prism and a photo of each piece, named photos from its RealSense camera, and a library of measurements to filter, delete and export as CSV. |
 | [Primera instalación](docs/05-primera-instalacion.md) | In Spanish: setting up a new Mac or Fedora computer, the camera and Calibre3D, step by step. |
-| [Roadmap](docs/06-roadmap.md) | What could come next. |
+| [Guía de uso](docs/06-guia-de-uso.md) | In Spanish: a measuring session, reading the result (sizes, minimum prism, heat map, photo), the library and where everything is kept. |
+| [Roadmap](docs/07-roadmap.md) | What could come next. |
 
 [Read the docs online →](https://itros97.github.io/script-launcher/)
 
