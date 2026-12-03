@@ -112,7 +112,7 @@ do before pressing it:
 | **1. Plano** | `python -m calibre3d plano` | Leave the mat empty. Once done, it says when and how noisy ("Hecho el 1 nov, 22:10 · ruido 0,04 mm"), from `datos/plano.json`. |
 | **2. Centrar** | `python -m calibre3d centrar` | Put a coin on the cross. Its output says how far to move the mat; `centrado_vista.png` shows under it. |
 | **3. Patrón** | `python -m calibre3d patron <name> --real L A E` | Put a piece of known size inside the circle. It asks for the pattern's name and its real length, width and thickness in mm (decimal point or comma). Beside the button: "Sin calibrar", or how many patterns there are and the correction they give ("2 patrones · L,A ×1,0012 +0,95 mm · E ×1,0000 +0,02 mm"), from `datos/calibracion.json`. `patron_<name>_vista.png` shows under its output. |
-| **4. Medir** | `python -m calibre3d medir <name>` | Put the piece inside the circle. It asks for the piece's name (letters, digits, `-`, `_`); a name already measured is refused, so no result is overwritten. Without a plane it says "Haz primero el plano", but lets you go on, as calibre3d does. |
+| **4. Medir** | `python -m calibre3d medir <name>`, then the photo (below) | Put the piece inside the circle. It asks for the piece's name (letters, digits, `-`, `_`); a name already measured is refused, so no result is overwritten. Without a plane it says "Haz primero el plano", but lets you go on, as calibre3d does. |
 | **Demo sin cámara** | `python -m calibre3d demo` | Nothing: it measures a simulated piece, to try everything without the camera. |
 
 While a step runs, its output shows live in **Actividad** and the other steps, the photo and the
@@ -121,9 +121,43 @@ camera alone.
 
 When **Medir** or the demo ends well, the launcher reads the result file calibre3d left
 (`datos/resultados/<name>.json`, or `demo/resultados/demo_canto.json`) and shows a strip at the top
-of **Actividad** with the length, width, thickness and maximum Feret diameter, and calibre3d's
-warnings. It stays there, whatever runs next, until another measurement replaces it. Under the
-output come the heat map (`_mapa.png`) and the view (`_vista.png`).
+of **Actividad** with the length, width, thickness and maximum Feret diameter, the minimum prism,
+and calibre3d's warnings. It stays there, whatever runs next, until another measurement replaces
+it. Under the output come the photo of the piece (`_foto.png`), the heat map (`_mapa.png`) and the
+view (`_vista.png`).
+
+### The minimum prism
+
+The minimum prism is the smallest box that holds the piece, as calibre3d fits it: the rectangle of
+least area around its footprint (length × width), raised to its thickness. It is the dashed red
+rectangle in the heat map. The strip draws it as a box in proportion, its sides named L, A and E,
+and beside it its three sides and its volume:
+
+```
+Prisma mínimo
+61,23 × 40,50 × 19,88 mm · 49,29 cm³
+```
+
+The volume is the box's (length × width × thickness), not the stone's: a rounded stone fills only
+part of it.
+
+### The photo of the piece
+
+While measuring, calibre3d keeps what the camera saw, colour included, in
+`datos/resultados/<name>_captura.npz`. Once `medir` ends well, the launcher takes the colour picture
+out of it and saves it as `datos/resultados/<name>_foto.png`: the photo of the piece at the very
+moment it was measured, without opening the camera again. The script that does it,
+`internal/services/capture/photo.py`, reads the file with Python's standard library, so it needs
+nothing besides what calibre3d already installs.
+
+| Message under the output | Means |
+|---|---|
+| ✓ Foto de la pieza en … | The photo is saved and shows first under the output. |
+| Sin foto: la captura no tiene imagen en color. | The camera sent no colour picture this time: the measurement is fine, only without a photo. |
+| Sin foto: calibre3d no guardó la captura de esta medición. | calibre3d left no capture, which it only does when it measures with the camera. |
+| No se pudo sacar la foto de la captura: … (in red) | The capture could not be read. The measurement is still saved and the step still ends well. |
+
+The demo measures a simulated piece and has no photo.
 
 If a step fails, its error shows in red under **Actividad** and the last result stays as it was.
 
@@ -150,7 +184,7 @@ again; every later **Medir** applies it on its own (the demo never does).
 The **Biblioteca** card (shown once a project is chosen, even before its environment is ready)
 opens the library on the right: every measurement calibre3d saved in `datos/resultados/`, newest
 first, 20 per page. Each row has a checkbox, the name and date, the length, width, thickness and
-maximum Feret diameter in millimetres, a ⚠ when calibre3d left a warning (hover it to read it), and
+maximum Feret diameter in millimetres, the volume of the minimum prism in cm³, a ⚠ when calibre3d left a warning (hover it to read it), and
 its own export and delete buttons. **Volver** goes back to **Actividad**; any step or the camera
 also brings it back.
 
@@ -177,17 +211,19 @@ never overwrites a file.
 The CSV is made for a spreadsheet in Spanish: `;` between fields and a decimal comma.
 
 ```
-nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;avisos
-pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;Pieza lejos del centro
+nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;prisma_mm3;avisos
+pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;49286,3231;Pieza lejos del centro
 ```
 
-Several warnings are joined with ` | `. An unknown date is left empty.
+`prisma_mm3` is the volume of the minimum prism in cubic millimetres. Several warnings are joined
+with ` | `. An unknown date is left empty.
 
 ### Deleting
 
 The button on a row deletes that measurement; **Borrar seleccionadas (n)** deletes the selection
-(**Toda la página** selects or clears the page). Both ask first. Deleting removes the result file and
-its pictures (`_mapa.png`, `_vista.png`), and cannot be undone.
+(**Toda la página** selects or clears the page). Both ask first. Deleting removes the result file,
+its pictures (`_mapa.png`, `_vista.png`) and its photo (`_foto.png`), and cannot be undone.
+calibre3d's own capture (`_captura.npz`) and thickness grid (`_espesor.npy`) are left in place.
 
 ## Seeing the camera
 
@@ -236,5 +272,6 @@ camera open.
 dependency imported only later (inside a command) is installed.
 
 The photo capture, the live view and the steps that use the camera have only been tested against
-stand-ins for `pyrealsense2` and calibre3d, not a real camera. The demo was run with the real
+stand-ins for `pyrealsense2` and calibre3d, not a real camera. The photo of a piece was checked
+against a capture written by numpy itself, read back pixel by pixel. The demo was run with the real
 calibre3d project.

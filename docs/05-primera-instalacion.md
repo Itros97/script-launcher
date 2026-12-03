@@ -49,14 +49,14 @@ No hay que instalar nada. Si al ver la cámara aparece un error de permisos USB,
 
 ## 3. Descargar Script Launcher
 
-La versión actual es la **v0.4.0**. Entra en su página de descargas:
-**[github.com/Itros97/script-launcher/releases/tag/v0.4.0](https://github.com/Itros97/script-launcher/releases/tag/v0.4.0)**
+La versión actual es la **v0.5.0**. Entra en su página de descargas:
+**[github.com/Itros97/script-launcher/releases/tag/v0.5.0](https://github.com/Itros97/script-launcher/releases/tag/v0.5.0)**
 
-¿Ya tenías una versión anterior? Mira [Actualizar a la v0.4.0](#actualizar-a-la-v040) al final.
+¿Ya tenías una versión anterior? Mira [Actualizar a la v0.5.0](#actualizar-a-la-v050) al final.
 
 **macOS**
 
-1. Descarga **[ScriptLauncher-macOS.zip](https://github.com/Itros97/script-launcher/releases/download/v0.4.0/ScriptLauncher-macOS.zip)**.
+1. Descarga **[ScriptLauncher-macOS.zip](https://github.com/Itros97/script-launcher/releases/download/v0.5.0/ScriptLauncher-macOS.zip)**.
    Sirve para todos los Mac (con chip Apple o Intel).
 2. Abre el zip: aparece **Script Launcher**. Arrástralo a la carpeta **Aplicaciones**.
 3. La primera vez, el Mac dirá que no puede comprobar el desarrollador. Es normal: la app no está
@@ -67,7 +67,7 @@ La versión actual es la **v0.4.0**. Entra en su página de descargas:
 
 **Fedora**
 
-1. Descarga **[script-launcher-linux-x86_64.tar.gz](https://github.com/Itros97/script-launcher/releases/download/v0.4.0/script-launcher-linux-x86_64.tar.gz)**.
+1. Descarga **[script-launcher-linux-x86_64.tar.gz](https://github.com/Itros97/script-launcher/releases/download/v0.5.0/script-launcher-linux-x86_64.tar.gz)**.
 2. Abre la carpeta Descargas, haz clic derecho en el archivo y elige **Extraer aquí**.
 3. Abre la **Terminal** y pega:
 
@@ -129,11 +129,14 @@ Calienta la cámara unos 10 minutos antes de empezar: la medida cambia un poco c
    (medidos con el calibre de mano, con todos los decimales que puedas) y pulsa **Medir patrón**.
    Repítelo con otra pieza de tamaño distinto. Desde ese momento las medidas salen corregidas.
 4. **4. Medir**: pon la pieza dentro del círculo, pulsa, escribe un nombre (por ejemplo
-   `muestra_001`, sin espacios) y pulsa **Guardar**. Arriba aparecen el largo, el ancho, el espesor
-   y el Feret; debajo, el mapa de calor.
+   `muestra_001`, sin espacios) y pulsa **Guardar**. Arriba aparecen el largo, el ancho, el espesor,
+   el Feret y el prisma mínimo; debajo, la foto de la pieza y el mapa de calor.
 
 Todo se guarda en la carpeta del proyecto, en `datos/resultados/`. Las fotos de **Guardar imagen**
 van a `datos/fotos/`.
+
+Para el día a día (qué significa cada dato, los avisos, la biblioteca y consejos para medir mejor)
+mira la [Guía de uso](06-guia-de-uso.md).
 
 ## Si algo falla
 
@@ -152,7 +155,7 @@ van a `datos/fotos/`.
 | En un Mac con Intel, «Ver cámara» dice que no está instalado pyrealsense2 | La librería de la cámara no existe para Mac con Intel: ahí la cámara no funciona. La **Demo sin cámara** sí. |
 | La medida da avisos en naranja («Pieza lejos del centro»…) | Lee el aviso: suele bastar con centrar la pieza o repetir el plano. |
 
-## Actualizar a la v0.4.0
+## Actualizar a la v0.5.0
 
 Si ya tenías instalada una versión anterior:
 
@@ -160,7 +163,17 @@ Si ya tenías instalada una versión anterior:
   pregunta, elige **Reemplazar**. Puede que tengas que volver a pulsar **Abrir igualmente**.
 - **Fedora**: descarga y extrae el archivo nuevo (paso 3) y vuelve a ejecutar `install.sh`.
 
-Tus scripts y la carpeta del proyecto se mantienen. Novedades de la v0.4.0:
+Tus scripts y la carpeta del proyecto se mantienen. Novedades de la v0.5.0:
+
+- **Prisma mínimo**: el resultado de cada medida dibuja la caja más pequeña que contiene la pieza
+  (largo × ancho × espesor), a escala, con su volumen en cm³. El volumen sale también en la
+  **Biblioteca** y en el CSV (columna `prisma_mm3`, en mm³).
+- **Foto de la pieza**: al medir con la cámara, se guarda sola una foto en color de la pieza en el
+  momento de la medida (`datos/resultados/<nombre>_foto.png`) y aparece la primera bajo el
+  resultado. Al borrar una medida de la biblioteca también se borra su foto.
+- **Guía de uso**: una guía nueva para el día a día, la [Guía de uso](06-guia-de-uso.md).
+
+Si vienes de la v0.3.0 o antes, también tienes lo que trajo la v0.4.0:
 
 - **Calibrar con patrones**: un paso nuevo, **3. Patrón**, en la tarjeta **Medir** (medir pasa a
   ser el **4. Medir**). Mides una pieza de tamaño conocido, escribes su largo, ancho y espesor

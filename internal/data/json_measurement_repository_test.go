@@ -54,10 +54,11 @@ func TestListOfAProjectWithoutResultsIsEmpty(t *testing.T) {
 	}
 }
 
-func TestDeleteRemovesTheResultAndItsPictures(t *testing.T) {
+func TestDeleteRemovesTheResultItsPicturesAndItsPhoto(t *testing.T) {
 	project := t.TempDir()
 	writeResult(t, project, "pieza.json", result("pieza", "2026-11-20T10:00:00"))
 	writeResult(t, project, "pieza_mapa.png", "png")
+	writeResult(t, project, "pieza_foto.png", "png")
 	writeResult(t, project, "otra.json", result("otra", "2026-11-20T10:00:00"))
 	if err := (JSONMeasurementRepository{}).Delete(project, "pieza"); err != nil {
 		t.Fatal(err)

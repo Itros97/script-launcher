@@ -99,11 +99,22 @@ func IsPieceResult(fileName string) bool {
 	return filepath.Ext(fileName) == ".json" && fileName != centerResult+".json"
 }
 
-// PieceFiles are every file calibre3d leaves for a measured piece: its result and its two pictures.
+// PhotoSuffix names the colour photo of a measured piece that the launcher takes from its capture.
+const PhotoSuffix = "_foto"
+
+// CaptureFile is where calibre3d keeps what the camera saw while measuring a piece: depth and,
+// when the camera sends it, colour.
+func CaptureFile(project, name string) string {
+	return filepath.Join(project, calibreDataDir, resultsDir, name+"_captura.npz")
+}
+
+// PieceFiles are the files of a measured piece the launcher shows: its result, the two pictures
+// calibre3d draws and the photo taken from its capture.
 func PieceFiles(project, name string) []string {
 	return []string{
 		StepMeasure.ResultFile(project, name, ""),
 		StepMeasure.ResultFile(project, name, "_mapa"),
 		StepMeasure.ResultFile(project, name, "_vista"),
+		StepMeasure.ResultFile(project, name, PhotoSuffix),
 	}
 }

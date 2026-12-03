@@ -1,12 +1,14 @@
 """Fake calibre3d command line: plano, centrar, medir <nombre>, patron <nombre> --real L A E and demo, writing files shaped like the real ones.
 
-FAKE_CALIBRE_FAIL=1 makes every command fail as a missing camera would.
+FAKE_CALIBRE_FAIL=1 makes every command fail as a missing camera would, and FAKE_CALIBRE_NO_COLOR=1
+leaves a measurement's capture without its colour picture.
 """
 
 import json
 import os
 import struct
 import sys
+import zipfile
 import zlib
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +22,21 @@ def png(path: Path, rgb=(30, 120, 200), width=8, height=4) -> None:
 	header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def npy(shape: tuple, descr: str, data: bytes) -> bytes:
+	"""An array in numpy's .npy format, version 1."""
+	header = repr({"descr": descr, "fortran_order": False, "shape": shape}).encode("latin1")
+	header += b" " * (63 - (10 + len(header)) % 64) + b"\n"
+	return b"\x93NUMPY\x01\x00" + struct.pack("<H", len(header)) + header + data
+
+
+def captura(path: Path, rgb=(150, 110, 70), width=8, height=4) -> None:
+	"""Write a capture as numpy.savez_compressed does: depth and, unless told not to, colour."""
+	with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+		archive.writestr("prof_mm.npy", npy((height, width), "<f4", bytes(4 * width * height)))
+		if os.environ.get("FAKE_CALIBRE_NO_COLOR") != "1":
+			archive.writestr("color.npy", npy((height, width, 3), "|u1", bytes(rgb) * width * height))
 
 
 def now() -> str:
@@ -41,6 +58,8 @@ def medir(folder: Path, nombre: str) -> None:
 	(resultados / f"{nombre}.json").write_text(json.dumps(datos, ensure_ascii=False))
 	png(resultados / f"{nombre}_mapa.png", (200, 60, 30))
 	png(resultados / f"{nombre}_vista.png")
+	if folder.name == "datos":  # the real one saves the capture only when it used the camera, never in the demo
+		captura(resultados / f"{nombre}_captura.npz")
 	print("  Largo   :   61.234 mm")
 	print(f"Resultados en {resultados}/{nombre}.*")
 

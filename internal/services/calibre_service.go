@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Itros97/script-launcher/internal/domain"
+	"github.com/Itros97/script-launcher/internal/services/capture"
 )
 
 // cameraReleaseTimeout bounds how long a step waits for the live view to let go of the camera.
@@ -14,13 +15,15 @@ const cameraReleaseTimeout = 5 * time.Second
 
 // CalibreService runs the calibre3d project's commands with its own Python and reads what they leave.
 type CalibreService struct {
-	runs    *RunService
-	preview *PreviewService
+	runs      *RunService
+	preview   *PreviewService
+	scriptDir string
 }
 
-// NewCalibreService builds a service that closes preview before each command, since calibre3d needs the camera alone.
-func NewCalibreService(runs *RunService, preview *PreviewService) *CalibreService {
-	return &CalibreService{runs: runs, preview: preview}
+// NewCalibreService builds a service that closes preview before each command, since calibre3d needs
+// the camera alone, and writes the script that takes a measured piece's photo into scriptDir.
+func NewCalibreService(runs *RunService, preview *PreviewService, scriptDir string) *CalibreService {
+	return &CalibreService{runs: runs, preview: preview, scriptDir: scriptDir}
 }
 
 // Validate checks that name can name a new measurement in the project.
@@ -41,11 +44,33 @@ func (service *CalibreService) Run(project string, step domain.CalibreStep, name
 		return nil, false, fmt.Errorf("a pattern needs its real sizes: start it with RunPattern")
 	}
 	if step == domain.StepMeasure {
-		if err := service.Validate(project, name); err != nil {
-			return nil, false, err
-		}
+		return service.measure(project, name)
 	}
 	return service.start(project, step.Title(name), step.Args(name))
+}
+
+// measure measures a new piece and then saves the colour picture of its capture as its photo, in
+// one run, so the step's output and its end tell both.
+func (service *CalibreService) measure(project, name string) (*Run, bool, error) {
+	if err := service.Validate(project, name); err != nil {
+		return nil, false, err
+	}
+	if err := capture.WriteScripts(service.scriptDir); err != nil {
+		return nil, false, err
+	}
+	return service.startCommand(project, domain.StepMeasure.Title(name), "sh", service.measureArgs(project, name))
+}
+
+// measureArgs runs `python -m calibre3d medir <name>` and, once it ends well, the photo script; the
+// values go as sh's own arguments, never inside the script.
+func (service *CalibreService) measureArgs(project, name string) []string {
+	script := `"$0" "$1" "$2" "$3" "$4" && "$0" "$5" "$6" "$7"`
+	args := append([]string{"-c", script, filepath.Join(project, domain.VenvPython)}, domain.StepMeasure.Args(name)...)
+	return append(args,
+		filepath.Join(service.scriptDir, capture.PhotoScript),
+		domain.CaptureFile(project, name),
+		domain.StepMeasure.ResultFile(project, name, domain.PhotoSuffix),
+	)
 }
 
 // RunPattern measures a piece of known size and adds it to the project's calibration, closing the live view first.
@@ -53,16 +78,18 @@ func (service *CalibreService) RunPattern(project string, pattern domain.Pattern
 	return service.start(project, domain.StepPattern.Title(pattern.Name), pattern.Args())
 }
 
-// start closes the live view, since calibre3d needs the camera alone, and runs calibre3d with these arguments.
+// start runs calibre3d with these arguments in the project's own Python.
 func (service *CalibreService) start(project, title string, args []string) (*Run, bool, error) {
+	return service.startCommand(project, title, filepath.Join(project, domain.VenvPython), args)
+}
+
+// startCommand closes the live view, since calibre3d needs the camera alone, and runs program in the project.
+func (service *CalibreService) startCommand(project, title, program string, args []string) (*Run, bool, error) {
 	closed, err := service.preview.StopAndWait(cameraReleaseTimeout)
 	if err != nil {
 		return nil, closed, err
 	}
-	command := Command{
-		Name: title, Runner: domain.CalibreModule,
-		Program: filepath.Join(project, domain.VenvPython), Args: args, Dir: project,
-	}
+	command := Command{Name: title, Runner: domain.CalibreModule, Program: program, Args: args, Dir: project}
 	run, err := service.runs.StartCommand(calibreRunID(project), command)
 	return run, closed, err
 }

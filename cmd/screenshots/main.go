@@ -75,7 +75,7 @@ func capture(out string) error {
 	preview := services.NewPreviewService(folder, func() {})
 	calibre, err := profiles.NewCalibre3D(profiles.Calibre3DServices{
 		Env: env, Camera: services.NewCaptureService(service, preview, folder), Preview: preview,
-		Calibre: services.NewCalibreService(service, preview),
+		Calibre: services.NewCalibreService(service, preview, folder),
 		Library: services.NewLibraryService(data.JSONMeasurementRepository{}, time.Now), Settings: settings,
 	})
 	if err != nil {

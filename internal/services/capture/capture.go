@@ -1,5 +1,6 @@
 // Package capture embeds the Python scripts that use the RealSense camera: capture.py saves one
-// photo, preview.py streams frames, and camera.py is what both share.
+// photo, preview.py streams frames, and camera.py is what both share. photo.py takes the photo of a
+// measured piece from calibre3d's capture, and png_file.py writes the PNG files.
 package capture
 
 import (
@@ -14,6 +15,7 @@ import (
 const (
 	CaptureScript = "capture.py"
 	PreviewScript = "preview.py"
+	PhotoScript   = "photo.py"
 )
 
 //go:embed *.py
