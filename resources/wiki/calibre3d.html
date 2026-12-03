@@ -228,7 +228,7 @@ do before pressing it:</p>
 
 <tr>
 <td><strong>4. Medir</strong></td>
-<td><code>python -m calibre3d medir &lt;name&gt;</code></td>
+<td><code>python -m calibre3d medir &lt;name&gt;</code>, then the photo (below)</td>
 <td>Put the piece inside the circle. It asks for the piece&rsquo;s name (letters, digits, <code>-</code>, <code>_</code>); a name already measured is refused, so no result is overwritten. Without a plane it says &ldquo;Haz primero el plano&rdquo;, but lets you go on, as calibre3d does.</td>
 </tr>
 
@@ -245,9 +245,64 @@ camera alone.</p>
 
 <p>When <strong>Medir</strong> or the demo ends well, the launcher reads the result file calibre3d left
 (<code>datos/resultados/&lt;name&gt;.json</code>, or <code>demo/resultados/demo_canto.json</code>) and shows a strip at the top
-of <strong>Actividad</strong> with the length, width, thickness and maximum Feret diameter, and calibre3d&rsquo;s
-warnings. It stays there, whatever runs next, until another measurement replaces it. Under the
-output come the heat map (<code>_mapa.png</code>) and the view (<code>_vista.png</code>).</p>
+of <strong>Actividad</strong> with the length, width, thickness and maximum Feret diameter, the minimum prism,
+and calibre3d&rsquo;s warnings. It stays there, whatever runs next, until another measurement replaces
+it. Under the output come the photo of the piece (<code>_foto.png</code>), the heat map (<code>_mapa.png</code>) and the
+view (<code>_vista.png</code>).</p>
+
+<h3 id="the-minimum-prism">The minimum prism</h3>
+
+<p>The minimum prism is the smallest box that holds the piece, as calibre3d fits it: the rectangle of
+least area around its footprint (length × width), raised to its thickness. It is the dashed red
+rectangle in the heat map. The strip draws it as a box in proportion, its sides named L, A and E,
+and beside it its three sides and its volume:</p>
+<pre><code>Prisma mínimo
+61,23 × 40,50 × 19,88 mm · 49,29 cm³
+</code></pre>
+
+<p>The volume is the box&rsquo;s (length × width × thickness), not the stone&rsquo;s: a rounded stone fills only
+part of it.</p>
+
+<h3 id="the-photo-of-the-piece">The photo of the piece</h3>
+
+<p>While measuring, calibre3d keeps what the camera saw, colour included, in
+<code>datos/resultados/&lt;name&gt;_captura.npz</code>. Once <code>medir</code> ends well, the launcher takes the colour picture
+out of it and saves it as <code>datos/resultados/&lt;name&gt;_foto.png</code>: the photo of the piece at the very
+moment it was measured, without opening the camera again. The script that does it,
+<code>internal/services/capture/photo.py</code>, reads the file with Python&rsquo;s standard library, so it needs
+nothing besides what calibre3d already installs.</p>
+
+<table>
+<thead>
+<tr>
+<th>Message under the output</th>
+<th>Means</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>✓ Foto de la pieza en …</td>
+<td>The photo is saved and shows first under the output.</td>
+</tr>
+
+<tr>
+<td>Sin foto: la captura no tiene imagen en color.</td>
+<td>The camera sent no colour picture this time: the measurement is fine, only without a photo.</td>
+</tr>
+
+<tr>
+<td>Sin foto: calibre3d no guardó la captura de esta medición.</td>
+<td>calibre3d left no capture, which it only does when it measures with the camera.</td>
+</tr>
+
+<tr>
+<td>No se pudo sacar la foto de la captura: … (in red)</td>
+<td>The capture could not be read. The measurement is still saved and the step still ends well.</td>
+</tr>
+</tbody>
+</table>
+<p>The demo measures a simulated piece and has no photo.</p>
 
 <p>If a step fails, its error shows in red under <strong>Actividad</strong> and the last result stays as it was.</p>
 
@@ -276,7 +331,7 @@ the offset; a pattern measured again with the same name adds one more sample.</l
 <p>The <strong>Biblioteca</strong> card (shown once a project is chosen, even before its environment is ready)
 opens the library on the right: every measurement calibre3d saved in <code>datos/resultados/</code>, newest
 first, 20 per page. Each row has a checkbox, the name and date, the length, width, thickness and
-maximum Feret diameter in millimetres, a ⚠ when calibre3d left a warning (hover it to read it), and
+maximum Feret diameter in millimetres, the volume of the minimum prism in cm³, a ⚠ when calibre3d left a warning (hover it to read it), and
 its own export and delete buttons. <strong>Volver</strong> goes back to <strong>Actividad</strong>; any step or the camera
 also brings it back.</p>
 
@@ -303,17 +358,19 @@ last folder used, and the file is named after the moment: <code>mediciones-2026-
 never overwrites a file.</p>
 
 <p>The CSV is made for a spreadsheet in Spanish: <code>;</code> between fields and a decimal comma.</p>
-<pre><code>nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;avisos
-pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;Pieza lejos del centro
+<pre><code>nombre;fecha;largo_mm;ancho_mm;espesor_mm;feret_max_mm;prisma_mm3;avisos
+pieza1;2026-11-24T15:30:12;61,2300;40,5000;19,8750;62,0000;49286,3231;Pieza lejos del centro
 </code></pre>
 
-<p>Several warnings are joined with <code>|</code>. An unknown date is left empty.</p>
+<p><code>prisma_mm3</code> is the volume of the minimum prism in cubic millimetres. Several warnings are joined
+with <code>|</code>. An unknown date is left empty.</p>
 
 <h3 id="deleting">Deleting</h3>
 
 <p>The button on a row deletes that measurement; <strong>Borrar seleccionadas (n)</strong> deletes the selection
-(<strong>Toda la página</strong> selects or clears the page). Both ask first. Deleting removes the result file and
-its pictures (<code>_mapa.png</code>, <code>_vista.png</code>), and cannot be undone.</p>
+(<strong>Toda la página</strong> selects or clears the page). Both ask first. Deleting removes the result file,
+its pictures (<code>_mapa.png</code>, <code>_vista.png</code>) and its photo (<code>_foto.png</code>), and cannot be undone.
+calibre3d&rsquo;s own capture (<code>_captura.npz</code>) and thickness grid (<code>_espesor.npy</code>) are left in place.</p>
 
 <h2 id="seeing-the-camera">Seeing the camera</h2>
 
@@ -388,5 +445,6 @@ camera open.</p>
 dependency imported only later (inside a command) is installed.</p>
 
 <p>The photo capture, the live view and the steps that use the camera have only been tested against
-stand-ins for <code>pyrealsense2</code> and calibre3d, not a real camera. The demo was run with the real
+stand-ins for <code>pyrealsense2</code> and calibre3d, not a real camera. The photo of a piece was checked
+against a capture written by numpy itself, read back pixel by pixel. The demo was run with the real
 calibre3d project.</p>
